@@ -60,7 +60,10 @@ public class GoBildaStarterbot extends OpMode {
     private DcMotor intake = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
+
+    private DcMotor bootKicker = null;
+
+    //private CRServo windmillServo = null;
 
 
     /*
@@ -93,6 +96,8 @@ public class GoBildaStarterbot extends OpMode {
     // Create a variable to set to the intake.
     double intakePower;
 
+    double bootKickerPower;
+
     /*
      * Code to run ONCE when the driver hits INIT
      */
@@ -110,7 +115,8 @@ public class GoBildaStarterbot extends OpMode {
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        //windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        bootKicker = hardwareMap.get(DcMotor.class,"bootKicker");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
@@ -136,6 +142,7 @@ public class GoBildaStarterbot extends OpMode {
         leftBackDrive.setZeroPowerBehavior(BRAKE);
         rightBackDrive.setZeroPowerBehavior(BRAKE);
         intake.setZeroPowerBehavior(BRAKE);
+        bootKicker.setZeroPowerBehavior(BRAKE);
 
         /*
          * Here we set our launcher to the RUN_USING_ENCODER runmode.
@@ -154,14 +161,14 @@ public class GoBildaStarterbot extends OpMode {
          */
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
-        windmillServo.setPower(0);
+        //windmillServo.setPower(0);
 
         /*
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        //windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         /*
          * Tell the driver that initialization is complete.
@@ -214,6 +221,17 @@ public class GoBildaStarterbot extends OpMode {
          */
         intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
 
+        if (gamepad1.triangle && (!gamepad1.square)) {
+            bootKickerPower = 1;
+        }
+
+        if (gamepad1.square && (!gamepad1.triangle)) {
+            bootKickerPower = -1;
+        }
+if ((!gamepad1.square) && (!gamepad1.triangle)) {
+    bootKickerPower = 0;
+}
+
         launch();
 
         /*
@@ -225,6 +243,7 @@ public class GoBildaStarterbot extends OpMode {
          */
 
         intake.setPower(intakePower);
+        bootKicker.setPower(bootKickerPower);
         leftIntakeServo.setPower(intakePower);
         rightIntakeServo.setPower(intakePower);
 
@@ -303,7 +322,6 @@ public class GoBildaStarterbot extends OpMode {
         } else {
             launcher.setVelocity(0);
         }
-
         /*
          * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
          * spinning fast enough to make a successful shot. If it is, then we will turn on the
@@ -312,10 +330,10 @@ public class GoBildaStarterbot extends OpMode {
          * inside the hopper.
          */
         if (gamepad1.cross && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-            windmillServo.setPower(1);
+           //windmillServo.setPower(1);
             intakePower += 0.5;
         } else {
-            windmillServo.setPower(0);
+           //windmillServo.setPower(0);
         }
     }
 }
