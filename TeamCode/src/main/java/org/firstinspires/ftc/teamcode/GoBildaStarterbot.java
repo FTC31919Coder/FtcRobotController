@@ -24,6 +24,7 @@ package org.firstinspires.ftc.teamcode;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -31,6 +32,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot with Mecanum
@@ -64,7 +69,7 @@ public class GoBildaStarterbot extends OpMode {
     private DcMotor bootKicker = null;
 
     //private CRServo windmillServo = null;
-
+    private PinPointOdometry odometry = null;
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -228,12 +233,12 @@ public class GoBildaStarterbot extends OpMode {
         if (gamepad1.square && (!gamepad1.triangle)) {
             bootKickerPower = -1;
         }
-if ((!gamepad1.square) && (!gamepad1.triangle)) {
-    bootKickerPower = 0;
+        if ((!gamepad1.square) && (!gamepad1.triangle)) {
+            bootKickerPower = 0;
 }
-
         launch();
 
+        SmartLaunch (pos);
         /*
          * Here we set our intake motor and servos to their intake power. The order of operations
          * here is important though. The gamepad triggers define the starting point for the intake
@@ -336,4 +341,78 @@ if ((!gamepad1.square) && (!gamepad1.triangle)) {
            //windmillServo.setPower(0);
         }
     }
+
+    void SmartLaunch(Pose2D pos) {
+
+        Pose2D hiveRedScoring = new Pose2D(DistanceUnit.INCH, 15.4,-12.75, AngleUnit.DEGREES,0);
+
+        Pose2D hiveRedAudience = new Pose2D(DistanceUnit.INCH,-15.4,-12.75, AngleUnit.DEGREES, 0);
+
+        Pose2D hiveBlueScoring = new Pose2D(DistanceUnit.INCH, 15.4,12.75, AngleUnit.DEGREES, 0);
+
+        Pose2D hiveBlueAudience = new Pose2D(DistanceUnit.INCH,-15.4,12.75, AngleUnit.DEGREES,0);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if (gamepad1.right_bumper) {
+            LAUNCHER_TARGET_VELOCITY += LAUNCHER_VELOCITY_INCREMENT;
+            LAUNCHER_MIN_VELOCITY += LAUNCHER_VELOCITY_INCREMENT;
+
+        }
+
+        //Pushing button a means that the launcher velocity should be decreased.
+        if (gamepad1.left_bumper) {
+            LAUNCHER_TARGET_VELOCITY += -1*LAUNCHER_VELOCITY_INCREMENT;
+            LAUNCHER_MIN_VELOCITY += -1*LAUNCHER_VELOCITY_INCREMENT;
+        }
+
+        if (gamepad1.triangle) {
+            LAUNCHER_TARGET_VELOCITY = LAUNCHER_ORIGINAL_TARGET_VELOCITY;
+            LAUNCHER_MIN_VELOCITY = LAUNCHER_ORIGINAL_MIN_VELOCITY;
+        }
+
+        telemetry.addData("LAUNCHER TARGET VELOCITY = ",LAUNCHER_TARGET_VELOCITY);
+        telemetry.addData("LAUNCHER ACTUAL VELOCITY = ",launcher.getVelocity());
+        telemetry.update();
+
+        /*
+         * Calling gamepad1.cross returns a boolean which will be true if the bumper is
+         * held down, and false if it is not. Notably, this will continue to be true for every
+         * cycle of our code that the driver holds down that bumper.
+         * The first step of our launch() function is checking to see if the user is currently
+         * holding down the right bumper. If they are, then we want to start spinning up the launcher.
+         * Otherwise, we start spinning the launcher down.
+         */
+        if (gamepad1.cross) {
+            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+        } else {
+            launcher.setVelocity(0);
+        }
+        /*
+         * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
+         * spinning fast enough to make a successful shot. If it is, then we will turn on the
+         * windmill servo to start feeding the elements into the launcher motor. We also
+         * add some power to the intake power. This can sometimes help dislodge stuck elements from
+         * inside the hopper.
+         */
+        if (gamepad1.cross && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+            //windmillServo.setPower(1);
+            intakePower += 0.5;
+        } else {
+            //windmillServo.setPower(0);
+        }
+    }
+
 }
